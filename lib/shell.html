@@ -10,9 +10,9 @@ const say=t=>{document.getElementById('m').textContent=t},parts=()=>location.has
 let k=parts()[0],mine=/^[\w-]{22}$/.test(k);
 if(!mine){try{k=localStorage.getItem('film-key:'+location.pathname)||''}catch{k=''}}
 if(!/^[\w-]{22}$/.test(k)){say('This page is private. Please open it with the full link Kevin sent you.');return}
-const b64=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt());let key;const open=async p=>{const r=await fetch('../lib/'+p+'.bin',/jpg/.test(p)?{}:{cache:'no-cache'});if(!r.ok)throw Error('net');const b=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},key,b.subarray(12))};
+const b64=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt());const latest=async()=>{let t=document.getElementById('c').textContent;try{const r=await fetch(location.pathname,{cache:'no-cache'}),m=r.ok&&(await r.text()).match(/id="c"[^>]*>([^<]+)</);if(m)t=m[1]}catch{}return t.trim()};let key;const open=async p=>{const r=await fetch('../lib/'+p+'.bin',/jpg/.test(p)?{}:{cache:'no-cache'});if(!r.ok)throw Error('net');const b=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},key,b.subarray(12))};
 try{key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
-const imp=x=>crypto.subtle.importKey('raw',b64(x),'AES-GCM',false,['decrypt']),cb=b64(document.getElementById('c').textContent.trim());
+const imp=x=>crypto.subtle.importKey('raw',b64(x),'AES-GCM',false,['decrypt']),cb=b64(await latest());
 window.__cfg=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:cb.subarray(0,12)},key,cb.subarray(12))));key=await imp(window.__cfg.lib);
 const html=new TextDecoder().decode(await open('app'));
 try{localStorage.setItem('film-key:'+location.pathname,k)}catch{}
