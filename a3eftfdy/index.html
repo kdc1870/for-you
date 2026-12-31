@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A private page</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta property="og:title" content="A film library, just for you"><meta property="og:description" content="From Kevin. Tap to open.">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c4a52;color:#fff;font:18px/1.5 system-ui,sans-serif}p{max-width:28em;padding:24px;text-align:center}</style></head>
+<body><p id="m" role="status">Opening your film library...</p>
+<script id="c" type="text/plain">bS3KL-7r5DEVS09BbXIwFtf8cZVQimLxtzYZ8nTO5wqaeJmuCpUlhVSkVnJ_XUa9bW88_JFNPweikyJ7mpFOgzUDl6KYOapW7ZETAaKW6szEFolqabF1MLomHLvFpo4nXOw90JxZdWH4IyqmULlXMQHyB76Vtw0LkIYoDfTBd5FixiyDjgqdegsgiShzv6sasmrOlDeDQTzj4-OIlfa9CUoG92zUzHgNoPlCyjK7nnafI5hB2WqW_p5L8owZyLCAJKv7CiTOVGmdz_eO4Zio6YK5NLTxLs9beNPCAhQ1XVt3X_ULFHJ7QR5LXSSTld2XPzh1dRYhoyuHFxfLHrYZj1QXoM40Iezzxy5LalCHY4htr-_lzZ1Gi-fOX2kkSuvFLpfynnGsuHdn9i0Mir4BjJJiAj-iCuQD7aP6_Brkt6-paQkThEfeYC0m-e9eM4yPqpgBM-PhL-moDd-8a-H-ZLpkGxqDtlrHMviqCZBoIKVXjWj8j8TBiuTajVBhHNRB7gaIIep2f1KqAhQQ3Ni2AKycN3cNx7umLKsTR71t0JEdxEENu9i8NugY0hXRudHe4c6Obl9r7TPuFzJv6qJ1f44yNJ4HLUGPF54v_Rsej8M4A_rQu5C5OiDZa5C3Vo-fVMnA4FyCXY6-oVWVJiUC4tj-ubj6Nj_tm0wQmbG-UWergi60NRjInyKpwUGlHYTERXVUgcmKUPj-Ww79NrnwQ5vontjr7xJnwi9Zmyur-xfVWq6glXam-rz3-W9894VKxy67ocMGN8ofgmUWk6elzg7BPGrTEXUJTbIGTgoUY5EE_VwLe9EDaOs0upehE425lhZdLEi06Ks4X6Y2Xwihv0ETFhgZ95zAJ4dKezCmeRwo9iLaIuH9rqMU6Rf-uJ0XCpTI1uI3ogQszJDh58Nha7J3A9iKDWhcXYnghVL7h1_22wgyMUxAiphANPYTBiNrCQXeIWkH2akFrOhjKJfzY06Gv3rE6jkr6ANKWNofT3Ka6FxljVU50QvshT4Y5mtggnxcoz3cGgsg9dcMNx81Uppcy2QZEL1z_l3LiJoBEZnVQZvLdM_pscCFdXhCRQTvdKRjV6_Q-7DkYQ==</script>
+<script>(async()=>{
+const say=t=>{document.getElementById('m').textContent=t},parts=()=>location.hash.slice(1).split('~');
+let k=parts()[0],mine=/^[\w-]{22}$/.test(k);
+if(!mine){try{k=localStorage.getItem('film-key:'+location.pathname)||''}catch{k=''}}
+if(!/^[\w-]{22}$/.test(k)){say('This page is private. Please open it with the full link Kevin sent you.');return}
+const b64=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt());const latest=async()=>{let t=document.getElementById('c').textContent;try{const r=await fetch(location.pathname,{cache:'no-cache'}),m=r.ok&&(await r.text()).match(/id="c"[^>]*>([^<]+)</);if(m)t=m[1]}catch{}return t.trim()};let key;const open=async p=>{const r=await fetch('../lib/'+p+'.bin',/jpg/.test(p)?{}:{cache:'no-cache'});if(!r.ok)throw Error('net');const b=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},key,b.subarray(12))};
+try{key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
+const imp=x=>crypto.subtle.importKey('raw',b64(x),'AES-GCM',false,['decrypt']),cb=b64(await latest());
+window.__cfg=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:cb.subarray(0,12)},key,cb.subarray(12))));key=await imp(window.__cfg.lib);
+const html=new TextDecoder().decode(await open('app'));
+try{localStorage.setItem('film-key:'+location.pathname,k)}catch{}
+if(!mine)history.replaceState(null,'','#'+k);
+const pics={};
+window.__lib={get:open,img:u=>{u=u.replace('s/','');return pics[u]||(pics[u]=open(u).then(b=>URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))).catch(e=>{delete pics[u];throw e}))},
+at:()=>decodeURIComponent(parts()[1]||''),to:s=>'#'+k+(s?'~'+s:'')};
+document.open();document.write(html);document.close();
+}catch(e){say(e.name==='OperationError'?'This link is not complete. Please open the full link Kevin sent you.':'The page could not load. Please check your connection and try again.')}
+})()</script></body></html>
